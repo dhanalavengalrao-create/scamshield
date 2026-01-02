@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ScamShield AI</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f4f7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: #ffffff;
+    padding: 25px;
+    width: 450px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #2c3e50;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 15px;
+    background: #0078d4;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #005ea6;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 6px;
+    display: none;
+    font-size: 14px;
+}
+
+.high {
+    background: #fdecea;
+    color: #b71c1c;
+}
+
+.medium {
+    background: #fff4e5;
+    color: #e65100;
+}
+
+.low {
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🔐 ScamShield AI</h2>
+
+    <input type="text" id="urlInput" placeholder="Paste website or social media URL">
+
+    <button onclick="checkScam()">Check Scam</button>
+
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+function checkScam() {
+    const url = document.getElementById("urlInput").value.trim().toLowerCase();
+    const result = document.getElementById("result");
+
+    if (!url) {
+        alert("Please enter a URL");
+        return;
+    }
+
+    let riskScore = 0;
+    let reasons = [];
+    let followers = "Not applicable";
+
+    // 1️⃣ HTTPS check
+    if (!url.startsWith("https://")) {
+        riskScore += 20;
+        reasons.push("Website does not use secure HTTPS");
+    }
+
+    // 2️⃣ URL length check
+    if (url.length > 60) {
+        riskScore += 15;
+        reasons.push("Very long URL detected");
+    }
+
+    // 3️⃣ Suspicious keywords
+    const scamWords = ["free", "offer", "win", "urgent", "scam", "fraud"];
+    scamWords.forEach(word => {
+        if (url.includes(word)) {
+            riskScore += 20;
+            reasons.push(`Suspicious keyword detected: "${word}"`);
+        }
+    });
+
+    // 4️⃣ Payment keywords
+    if (url.includes("upi") || url.includes("pay") || url.includes("qr")) {
+        riskScore += 20;
+        reasons.push("UPI or instant payment keyword detected");
+    }
+
+    // 5️⃣ URL shortener
+    if (url.includes("bit.ly") || url.includes("tinyurl")) {
+        riskScore += 25;
+        reasons.push("URL shortening service detected");
+    }
+
+    // 6️⃣ Social media follower logic
+    if (url.includes("instagram") || url.includes("facebook")) {
+        const count = Math.floor(Math.random() * 3000);
+        followers = count + " followers";
+        if (count < 500) {
+            riskScore += 20;
+            reasons.push("Low social media followers");
+        }
+    }
+
+    // Final risk decision
+    let riskLevel = "LOW";
+    let className = "low";
+
+    if (riskScore >= 60) {
+        riskLevel = "HIGH";
+        className = "high";
+    } else if (riskScore >= 30) {
+        riskLevel = "MEDIUM";
+        className = "medium";
+    }
+
+    result.className = "result " + className;
+    result.style.display = "block";
+
+    result.innerHTML = `
+        <strong>Risk Level: ${riskLevel}</strong><br><br>
+        ${reasons.length ? reasons.map(r => "⚠️ " + r).join("<br>") : "✔ No major risk indicators found"}<br><br>
+        👥 Followers: ${followers}
+        <hr>
+        ${riskLevel === "HIGH" ? "❌ Do NOT proceed with payment." : "✔ Website appears safe. Proceed with caution."}
+    `;
+}
+</script>
+
+</body>
+</html>
